@@ -74,7 +74,7 @@ MUNDO = {
     },
     "puente": {
         "titulo": "🧭 Puente de Mando",
-        ""imagen": str(ASSETS_DIR / "puente.jpg"),
+        "imagen": str(ASSETS_DIR / "puente.jpg"),
         "desc_base": (
             "Desde aquí se gobierna el Horizonte. Enormes ventanales muestran la tormenta exterior y destellos eléctricos "
             "que ascienden desde el casco. Sobre la bitácora reposa un artefacto circular de bronce con letras."
