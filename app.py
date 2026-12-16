@@ -339,4 +339,73 @@ with col_acciones:
                 st.warning("🔒 La compuerta del fondo requiere una llave especial para abrirse.")
 
     # SALA 5: LABORATORIO -> PUZLE CRIPTOGRÁFICO ROT-5
-    elif sala
+    elif sala_id == "laboratorio":
+        tiene_celula = "Célula de Energía" in st.session_state.inventario
+        tiene_mapa = "Mapa Estelar Anómalo" in st.session_state.inventario
+        tiene_deco = "Decodificador Rúnico" in st.session_state.inventario
+
+        if not flags["nucleo_desbloqueado"]:
+            st.markdown("#### 🔐 Consola de Seguridad del Núcleo (Cifrado César)")
+            mensaje_cifrado = "MTWNETSYJ"
+            st.warning(f"📡 **SECUENCIA INTERCEPTADA EN PANTALLA:** `{mensaje_cifrado}`")
+
+            if tiene_deco:
+                st.success("📟 **Decodificador Rúnico acoplado:** Usa el dial para rotar el alfabeto y leer el mensaje.")
+                rot_elegido = st.slider("Desplazamiento ROT a aplicar:", min_value=0, max_value=25, value=0)
+                st.code(f"Texto traducido: {descifrar_rot(mensaje_cifrado, rot_elegido)}", language="text")
+            else:
+                st.caption("💡 *Pista: Si tuvieras el Decodificador del Puente de Mando podrías rotar las letras automáticamente (ROT-5).*")
+
+            with st.form("form_rot_final"):
+                palabra_clave = st.text_input("Introduce la palabra de autorización descifrada:", placeholder="En mayúsculas...")
+                if st.form_submit_button("Validar secuencia en la consola", type="primary"):
+                    if palabra_clave.strip().upper() == "HORIZONTE":
+                        flags["nucleo_desbloqueado"] = True
+                        registrar_evento("¡ACCESO CONCEDIDO! La secuencia 'HORIZONTE' desbloquea los controles maestros del Núcleo.")
+                        st.rerun()
+                    else:
+                        registrar_evento(f"Secuencia '{palabra_clave}' rechazada por el Núcleo. El reactor sufre una sacudida.", coste_energia=8)
+                        st.rerun()
+
+        else:
+            st.success("🔓 **Consola Maestra Desbloqueada — Elige el destino del Horizonte:**")
+
+            if tiene_celula and tiene_mapa:
+                if st.button("💠 Estabilizar el Núcleo (Requiere Célula + Mapa)", type="primary", use_container_width=True):
+                    st.session_state.final = "regreso"
+                    st.rerun()
+            else:
+                st.caption("🔒 *Para estabilizar el Núcleo necesitas también la 'Célula de Energía' y el 'Mapa Estelar Anómalo'.*")
+
+            if st.button("💥 Sobrecargar y destruir el Núcleo", use_container_width=True):
+                st.session_state.final = "sacrificio"
+                st.rerun()
+
+            if st.button("🌌 Abrir la brecha al máximo", use_container_width=True):
+                st.session_state.final = "otro_lado"
+                st.rerun()
+
+with col_nav:
+    if datos_sala["personaje"] is not None:
+        st.subheader("🗣️ Tripulación")
+        pj = datos_sala["personaje"]
+        if st.button(f"Hablar con {pj['nombre']}", use_container_width=True):
+            registrar_evento(f"{pj['nombre']}: {pj['dialogo']}", coste_energia=2)
+            st.rerun()
+
+    st.subheader("🚪 Moverse a...")
+    for destino in datos_sala["conexiones"]:
+        if destino == "camarote" and not flags["camarote_desbloqueado"]:
+            st.button(f"🔒 {MUNDO[destino]['titulo']} (Cerrado)", disabled=True, use_container_width=True)
+        elif destino == "laboratorio" and not flags["laboratorio_abierto"]:
+            st.button(f"🔒 {MUNDO[destino]['titulo']} (Cerrado)", disabled=True, use_container_width=True)
+        else:
+            if st.button(f"➡️ Ir a {MUNDO[destino]['titulo']}", use_container_width=True):
+                st.session_state.sala_actual = destino
+                registrar_evento(f"Te desplazas hacia: {MUNDO[destino]['titulo']}.", coste_energia=4)
+                st.rerun()
+
+st.divider()
+st.subheader("📖 Diario de Investigación (Últimos sucesos)")
+for entrada in st.session_state.log[:5]:
+    st.markdown(f"- {entrada}")
