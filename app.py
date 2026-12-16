@@ -1,4 +1,8 @@
 import streamlit as st
+from pathlib import Path
+
+BASE_DIR = Path(__file__).resolve().parent
+ASSETS_DIR = BASE_DIR / "assets"
 
 # ==============================================================================
 # BLOQUE 1: MOTOR CRIPTOGRÁFICO
@@ -43,7 +47,7 @@ OBJETOS_INFO = {
 MUNDO = {
     "cubierta": {
         "titulo": "⚓ Cubierta Principal del Horizonte",
-        "imagen": "assets/cubierta.jpg",
+        "imagen": str(ASSETS_DIR / "cubierta.jpg"),
         "desc_base": (
             "La niebla espesa rodea el galeón. Las velas están intactas, pero no hay ni un alma a bordo. "
             "Frente a ti está la puerta pesada del **Camarote del Capitán**, cerrada con un candado numérico de 4 dígitos, "
@@ -57,7 +61,7 @@ MUNDO = {
     },
     "camarote": {
         "titulo": "🕯️ Camarote del Capitán Blackthorn",
-        "imagen": "assets/camarote.jpg",
+        "imagen": str(ASSETS_DIR / "camarote.jpg"),
         "desc_base": (
             "Un camarote detenido en el tiempo. Sobre el escritorio de roble hay mapas náuticos superpuestos con planos de circuitos. "
             "En una esquina, un cofre reforzado espera cerrado. Hacia popa, unas escaleras suben al **Puente de Mando**."
@@ -70,7 +74,7 @@ MUNDO = {
     },
     "puente": {
         "titulo": "🧭 Puente de Mando",
-        "imagen": "assets/puente.jpg",
+        ""imagen": str(ASSETS_DIR / "puente.jpg"),
         "desc_base": (
             "Desde aquí se gobierna el Horizonte. Enormes ventanales muestran la tormenta exterior y destellos eléctricos "
             "que ascienden desde el casco. Sobre la bitácora reposa un artefacto circular de bronce con letras."
@@ -80,7 +84,7 @@ MUNDO = {
     },
     "bodega": {
         "titulo": "📦 Bodega de Carga (Sala 3)",
-        "imagen": "assets/bodega.jpg",
+        "imagen": str(ASSETS_DIR / "bodega.jpg"),
         "desc_base": (
             "Entre barriles petrificados descansan contenedores tecnológicos sellados al vacío. Uno de ellos guarda una **Célula de Energía** "
             "protegida por un sistema de tres válvulas de presión. Al fondo, una compuerta blindada con cerradura de bronce bloquea el paso."
@@ -90,7 +94,7 @@ MUNDO = {
     },
     "laboratorio": {
         "titulo": "💠 El Núcleo — Laboratorio Oculto (Sala 5)",
-        "imagen": "assets/laboratorio.jpg",
+        "imagen": str(ASSETS_DIR / "laboratorio.jpg"),
         "desc_base": (
             "El aire huele a ozono. En el centro flota un icosaedro de cristal suspendido en anillos magnéticos. "
             "A su lado, encadenado pero vivo tras 200 años, el **Capitán Edward Blackthorn** te observa agotado. "
@@ -155,7 +159,7 @@ if st.session_state.pantalla == "portada":
     
     with col_izq:
         try:
-            st.image("assets/portada.jpg", use_container_width=True)
+            st.image(str(ASSETS_DIR / "portada.jpg"), use_container_width=True)
         except Exception:
             st.caption("🌌 *La Maldición del Horizonte — Ilustración de Portada*")
             
