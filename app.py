@@ -1,8 +1,6 @@
 import streamlit as st
-from pathlib import Path
 
-BASE_DIR = Path(__file__).resolve().parent
-ASSETS_DIR = BASE_DIR / "assets"
+BASE_URL = "https://raw.githubusercontent.com/Redroot80/La-maldicion-del-horizonte/main/assets"
 
 # ==============================================================================
 # BLOQUE 1: MOTOR CRIPTOGRÁFICO
@@ -47,7 +45,7 @@ OBJETOS_INFO = {
 MUNDO = {
     "cubierta": {
         "titulo": "⚓ Cubierta Principal del Horizonte",
-        "imagen": str(ASSETS_DIR / "cubierta.jpg"),
+        "imagen": f"{BASE_URL}/cubierta.jpg",
         "desc_base": (
             "La niebla espesa rodea el galeón. Las velas están intactas, pero no hay ni un alma a bordo. "
             "Frente a ti está la puerta pesada del **Camarote del Capitán**, cerrada con un candado numérico de 4 dígitos, "
@@ -61,7 +59,7 @@ MUNDO = {
     },
     "camarote": {
         "titulo": "🕯️ Camarote del Capitán Blackthorn",
-        "imagen": str(ASSETS_DIR / "camarote.jpg"),
+        "imagen": f"{BASE_URL}/camarote.jpg",
         "desc_base": (
             "Un camarote detenido en el tiempo. Sobre el escritorio de roble hay mapas náuticos superpuestos con planos de circuitos. "
             "En una esquina, un cofre reforzado espera cerrado. Hacia popa, unas escaleras suben al **Puente de Mando**."
@@ -74,7 +72,7 @@ MUNDO = {
     },
     "puente": {
         "titulo": "🧭 Puente de Mando",
-        "imagen": str(ASSETS_DIR / "puente.jpg"),
+        "imagen": f"{BASE_URL}/puente.jpg",
         "desc_base": (
             "Desde aquí se gobierna el Horizonte. Enormes ventanales muestran la tormenta exterior y destellos eléctricos "
             "que ascienden desde el casco. Sobre la bitácora reposa un artefacto circular de bronce con letras."
@@ -84,7 +82,7 @@ MUNDO = {
     },
     "bodega": {
         "titulo": "📦 Bodega de Carga (Sala 3)",
-        "imagen": str(ASSETS_DIR / "bodega.jpg"),
+        "imagen": f"{BASE_URL}/bodega.jpg",
         "desc_base": (
             "Entre barriles petrificados descansan contenedores tecnológicos sellados al vacío. Uno de ellos guarda una **Célula de Energía** "
             "protegida por un sistema de tres válvulas de presión. Al fondo, una compuerta blindada con cerradura de bronce bloquea el paso."
@@ -94,7 +92,7 @@ MUNDO = {
     },
     "laboratorio": {
         "titulo": "💠 El Núcleo — Laboratorio Oculto (Sala 5)",
-        "imagen": str(ASSETS_DIR / "laboratorio.jpg"),
+        "imagen": f"{BASE_URL}/laboratorio.jpg",
         "desc_base": (
             "El aire huele a ozono. En el centro flota un icosaedro de cristal suspendido en anillos magnéticos. "
             "A su lado, encadenado pero vivo tras 200 años, el **Capitán Edward Blackthorn** te observa agotado. "
@@ -158,10 +156,7 @@ if st.session_state.pantalla == "portada":
     col_izq, col_der = st.columns([5, 4])
     
     with col_izq:
-        try:
-            st.image(str(ASSETS_DIR / "portada.jpg"), use_container_width=True)
-        except Exception:
-            st.caption("🌌 *La Maldición del Horizonte — Ilustración de Portada*")
+        st.image(f"{BASE_URL}/portada.jpg", use_container_width=True)
             
     with col_der:
         st.title("🏴‍☠️ LA MALDICIÓN DEL HORIZONTE")
@@ -249,10 +244,7 @@ flags = st.session_state.flags
 st.title(datos_sala["titulo"])
 st.info(datos_sala["desc_base"])
 
-try:
-    st.image(datos_sala["imagen"], use_container_width=True)
-except Exception:
-    st.warning(f"⚠️ Imagen no encontrada en `{datos_sala['imagen']}`. Súbela a la carpeta `assets/` de tu repositorio.")
+st.image(datos_sala["imagen"], use_container_width=True)
 
 st.divider()
 
@@ -317,9 +309,9 @@ with col_acciones:
                 "- **3.** La válvula **Beta** debe marcar **10 bares más** que **Alfa**."
             )
             with st.form("puzle_valvulas"):
-                v_alfa = st.number_input("Válvula Alfa (bares):", min_value=0, max_value=100, value=20, step=5)
-                v_beta = st.number_input("Válvula Beta (bares):", min_value=0, max_value=100, value=20, step=5)
-                v_gamma = st.number_input("Válvula Gamma (bares):", min_value=0, max_value=100, value=20, step=5)
+                v_alfa = st.number_input("Válvula Alfa (bares):", min_value=0, max_value=100, value=20, step=1)
+                v_beta = st.number_input("Válvula Beta (bares):", min_value=0, max_value=100, value=20, step=1)
+                v_gamma = st.number_input("Válvula Gamma (bares):", min_value=0, max_value=100, value=20, step=1)
 
                 if st.form_submit_button("⚡ Purgar presión y liberar Célula", type="primary"):
                     if (v_alfa + v_beta + v_gamma == 100) and (v_alfa == 2 * v_gamma) and (v_beta == v_alfa + 10):
@@ -347,73 +339,4 @@ with col_acciones:
                 st.warning("🔒 La compuerta del fondo requiere una llave especial para abrirse.")
 
     # SALA 5: LABORATORIO -> PUZLE CRIPTOGRÁFICO ROT-5
-    elif sala_id == "laboratorio":
-        tiene_celula = "Célula de Energía" in st.session_state.inventario
-        tiene_mapa = "Mapa Estelar Anómalo" in st.session_state.inventario
-        tiene_deco = "Decodificador Rúnico" in st.session_state.inventario
-
-        if not flags["nucleo_desbloqueado"]:
-            st.markdown("#### 🔐 Consola de Seguridad del Núcleo (Cifrado César)")
-            mensaje_cifrado = "MTWNETSYJ"
-            st.warning(f"📡 **SECUENCIA INTERCEPTADA EN PANTALLA:** `{mensaje_cifrado}`")
-
-            if tiene_deco:
-                st.success("📟 **Decodificador Rúnico acoplado:** Usa el dial para rotar el alfabeto y leer el mensaje.")
-                rot_elegido = st.slider("Desplazamiento ROT a aplicar:", min_value=0, max_value=25, value=0)
-                st.code(f"Texto traducido: {descifrar_rot(mensaje_cifrado, rot_elegido)}", language="text")
-            else:
-                st.caption("💡 *Pista: Si tuvieras el Decodificador del Puente de Mando podrías rotar las letras automáticamente (ROT-5).*")
-
-            with st.form("form_rot_final"):
-                palabra_clave = st.text_input("Introduce la palabra de autorización descifrada:", placeholder="En mayúsculas...")
-                if st.form_submit_button("Validar secuencia en la consola", type="primary"):
-                    if palabra_clave.strip().upper() == "HORIZONTE":
-                        flags["nucleo_desbloqueado"] = True
-                        registrar_evento("¡ACCESO CONCEDIDO! La secuencia 'HORIZONTE' desbloquea los controles maestros del Núcleo.")
-                        st.rerun()
-                    else:
-                        registrar_evento(f"Secuencia '{palabra_clave}' rechazada por el Núcleo. El reactor sufre una sacudida.", coste_energia=8)
-                        st.rerun()
-
-        else:
-            st.success("🔓 **Consola Maestra Desbloqueada — Elige el destino del Horizonte:**")
-
-            if tiene_celula and tiene_mapa:
-                if st.button("💠 Estabilizar el Núcleo (Requiere Célula + Mapa)", type="primary", use_container_width=True):
-                    st.session_state.final = "regreso"
-                    st.rerun()
-            else:
-                st.caption("🔒 *Para estabilizar el Núcleo necesitas también la 'Célula de Energía' y el 'Mapa Estelar Anómalo'.*")
-
-            if st.button("💥 Sobrecargar y destruir el Núcleo", use_container_width=True):
-                st.session_state.final = "sacrificio"
-                st.rerun()
-
-            if st.button("🌌 Abrir la brecha al máximo", use_container_width=True):
-                st.session_state.final = "otro_lado"
-                st.rerun()
-
-with col_nav:
-    if datos_sala["personaje"] is not None:
-        st.subheader("🗣️ Tripulación")
-        pj = datos_sala["personaje"]
-        if st.button(f"Hablar con {pj['nombre']}", use_container_width=True):
-            registrar_evento(f"{pj['nombre']}: {pj['dialogo']}", coste_energia=2)
-            st.rerun()
-
-    st.subheader("🚪 Moverse a...")
-    for destino in datos_sala["conexiones"]:
-        if destino == "camarote" and not flags["camarote_desbloqueado"]:
-            st.button(f"🔒 {MUNDO[destino]['titulo']} (Cerrado)", disabled=True, use_container_width=True)
-        elif destino == "laboratorio" and not flags["laboratorio_abierto"]:
-            st.button(f"🔒 {MUNDO[destino]['titulo']} (Cerrado)", disabled=True, use_container_width=True)
-        else:
-            if st.button(f"➡️ Ir a {MUNDO[destino]['titulo']}", use_container_width=True):
-                st.session_state.sala_actual = destino
-                registrar_evento(f"Te desplazas hacia: {MUNDO[destino]['titulo']}.", coste_energia=4)
-                st.rerun()
-
-st.divider()
-st.subheader("📖 Diario de Investigación (Últimos sucesos)")
-for entrada in st.session_state.log[:5]:
-    st.markdown(f"- {entrada}")
+    elif sala
