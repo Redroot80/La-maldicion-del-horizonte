@@ -72,7 +72,7 @@ MUNDO = {
     },
     "puente": {
         "titulo": "🧭 Puente de Mando",
-        "imagen": f"{BASE_URL}/puente.jpg",
+        "imagen": f"{BASE_URL}/puente.mp4",
         "desc_base": (
             "Desde aquí se gobierna el Horizonte. Enormes ventanales muestran la tormenta exterior y destellos eléctricos "
             "que ascienden desde el casco. Sobre la bitácora reposa un artefacto circular de bronce con letras."
@@ -156,7 +156,7 @@ if st.session_state.pantalla == "portada":
     col_izq, col_der = st.columns([5, 4])
     
     with col_izq:
-        st.image(f"{BASE_URL}/portada.jpg", use_container_width=True)
+        st.video(f"{BASE_URL}/portada.mp4", loop=True, autoplay=True, muted=True)
             
     with col_der:
         st.title("🏴‍☠️ LA MALDICIÓN DEL HORIZONTE")
@@ -244,7 +244,10 @@ flags = st.session_state.flags
 st.title(datos_sala["titulo"])
 st.info(datos_sala["desc_base"])
 
-st.image(datos_sala["imagen"], use_container_width=True)
+if datos_sala["imagen"].endswith(".mp4"):
+    st.video(datos_sala["imagen"], loop=True, autoplay=True, muted=True)
+else:
+    st.image(datos_sala["imagen"], use_container_width=True)
 
 st.divider()
 
