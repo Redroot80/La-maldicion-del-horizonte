@@ -3,14 +3,14 @@ import streamlit as st
 BASE_URL = "https://raw.githubusercontent.com/Redroot80/La-maldicion-del-horizonte/main/assets"
 
 # ==============================================================================
-# BLOQUE 1: MOTOR CRIPTOGRÁFICO
+# BLOQUE 1: MOTOR CRIPTOGRÁFICO Y UTILIDADES
 # ==============================================================================
 
-def descifrar_rot(texto: str, desplazamiento: int) -> str:
+def cifrar_rot(texto: str, desplazamiento: int) -> str:
     resultado = []
     for char in texto.upper():
         if "A" <= char <= "Z":
-            nueva_pos = (ord(char) - ord("A") - desplazamiento) % 26
+            nueva_pos = (ord(char) - ord("A") + desplazamiento) % 26
             resultado.append(chr(ord("A") + nueva_pos))
         else:
             resultado.append(char)
@@ -18,7 +18,7 @@ def descifrar_rot(texto: str, desplazamiento: int) -> str:
 
 
 # ==============================================================================
-# BLOQUE 2: DATOS DEL MUNDO Y OBJETOS
+# BLOQUE 2: DATOS DEL MUNDO, OBJETOS Y EXPLORACIÓN
 # ==============================================================================
 
 OBJETOS_INFO = {
@@ -26,26 +26,44 @@ OBJETOS_INFO = {
         "📜 Páginas quemadas por el salitre. Una nota al margen dice: "
         "'La clave de mi camarote es el año en que zarpamos: 1715'."
     ),
+    "Catalejo Roto": (
+        "🔭 Un catalejo de latón con la lente agrietada. Grabado en el borde metálico se lee: "
+        "'Cuando la luna despierte al rayo, la brújula guiará al ancla'."
+    ),
     "Llave de Bronce": (
         "🗝️ Una llave pesada con inscripciones geométricas que no parecen de este siglo."
     ),
     "Célula de Energía": (
         "🔋 Un cilindro metálico liberado de la bodega. Vibra con un zumbido azulado estable."
     ),
-    "Mapa Estelar Anómalo": (
-        "🗺️ Muestra constelaciones imposibles y una inscripción al dorso: "
-        "'Solo quien pronuncie el verdadero nombre del navío en la consola podrá regresar'."
+    "Nota de Mantenimiento": (
+        "📄 Un pergamino manchado de aceite técnico: "
+        "'Protocolo de emergencia del Núcleo: la consola solo acepta el verdadero nombre del navío "
+        "en cifrado César ROT+5 (5 letras hacia adelante en el alfabeto inglés)'."
     ),
     "Decodificador Rúnico": (
         "📟 Un anillo de bronce con letras grabadas. Su aguja está bloqueada en el número 5: "
-        "'Desplazamiento fijo: +5 posiciones (una por cada estancia del Horizonte)'."
+        "'Desplazamiento fijo: +5 posiciones (A→F, B→G... una por cada estancia del Horizonte)'."
+    ),
+    "Fragmento de Carta (1/3)": (
+        "🗺️ Trozo superior de un mapa estelar recuperado bajo los cañones de cubierta. Muestra una constelación desconocida."
+    ),
+    "Fragmento de Carta (2/3)": (
+        "🗺️ Trozo central encontrado en el camarote del capitán. Contiene líneas de rumbo trazadas en tinta azulada."
+    ),
+    "Fragmento de Carta (3/3)": (
+        "🗺️ Trozo inferior hallado entre los barriles de la bodega. Cierra el círculo de navegación."
+    ),
+    "Mapa Estelar Completo": (
+        "🌌 Los tres fragmentos encajan a la perfección y brillan con luz tenue. "
+        "'Solo quien pronuncie el verdadero nombre del navío cifrado en ROT+5 podrá regresar'."
     )
 }
 
 MUNDO = {
     "cubierta": {
         "titulo": "⚓ Cubierta Principal del Horizonte",
-        "imagen": f"{BASE_URL}/cubierta.jpg",
+        "imagen": f"{BASE_URL}/cubierta.mp4",  # Cambia a .jpg si aún no subiste el vídeo
         "desc_base": (
             "La niebla espesa rodea el galeón. Las velas están intactas, pero no hay ni un alma a bordo. "
             "Frente a ti está la puerta pesada del **Camarote del Capitán**, cerrada con un candado numérico de 4 dígitos, "
@@ -55,54 +73,75 @@ MUNDO = {
         "personaje": {
             "nombre": "Isabella Crowe (La Navegante)",
             "dialogo": "«Mi brújula gira sin control. Busca entre los restos del palo mayor; el capitán siempre llevaba encima su cuaderno de bitácora.»"
-        }
+        },
+        "explorar": [
+            ("🌊 Asomarse por la borda", "El agua está completamente negra y quieta, como un espejo de obsidiana. No hay olas ni viento, pero bajo la superficie se ven destellos cian moviéndose en círculos."),
+            ("💣 Examinar los cañones de babor", "Están fríos y cubiertos de escarcha a pesar de la humedad. Dentro de uno no hay pólvora, sino un zumbido eléctrico apenas audible.")
+        ]
     },
     "camarote": {
         "titulo": "🕯️ Camarote del Capitán Blackthorn",
-        "imagen": f"{BASE_URL}/camarote.jpg",
+        "imagen": f"{BASE_URL}/camarote.jpg",  # Cambia a .mp4 cuando subas el vídeo
         "desc_base": (
             "Un camarote detenido en el tiempo. Sobre el escritorio de roble hay mapas náuticos superpuestos con planos de circuitos. "
-            "En una esquina, un cofre reforzado espera cerrado. Hacia popa, unas escaleras suben al **Puente de Mando**."
+            "En la pared cuelga un **cuadro extraño**. En una esquina, un cofre reforzado espera cerrado con un dial de **tres rumbos**. "
+            "Hacia popa, unas escaleras suben al **Puente de Mando**."
         ),
         "conexiones": ["cubierta", "puente"],
         "personaje": {
             "nombre": "William Drake (Primer Oficial)",
             "dialogo": "«He visto estos símbolos en libros prohibidos. Si bajas a la bodega, lee bien las placas antes de tocar las válvulas.»"
-        }
+        },
+        "explorar": [
+            ("🖼️ Observar el cuadro extraño", "Muestra El Horizonte navegando entre dos lunas. En el marco de bronce alguien arañó tres letras: **N → E → O**."),
+            ("🪟 Mirar por los ventanales de popa", "La lluvia cae hacia arriba durante unos segundos y luego vuelve a detenerse en el aire. Las gotas reflejan una luz azulada que nace bajo la quilla.")
+        ]
     },
     "puente": {
         "titulo": "🧭 Puente de Mando",
         "imagen": f"{BASE_URL}/puente.mp4",
         "desc_base": (
             "Desde aquí se gobierna el Horizonte. Enormes ventanales muestran la tormenta exterior y destellos eléctricos "
-            "que ascienden desde el casco. Sobre la bitácora reposa un artefacto circular de bronce con letras."
+            "que ascienden desde el casco. En el centro del **Timón** hay encajado un artefacto circular de bronce."
         ),
         "conexiones": ["camarote"],
-        "personaje": None
+        "personaje": None,
+        "explorar": [
+            ("🪟 Mirar a través del cristal frontal", "Las nubes forman un vórtice perfecto justo sobre el mástil principal. No parece una tormenta natural, sino una puerta abriéndose en el cielo."),
+            ("🪑 Revisar el sillón de mando", "Los reposabrazos de madera tienen marcas profundas de uñas, como si alguien hubiera intentado sujetarse mientras el barco atravesaba algo imposible.")
+        ]
     },
     "bodega": {
         "titulo": "📦 Bodega de Carga (Sala 3)",
-        "imagen": f"{BASE_URL}/bodega.jpg",
+        "imagen": f"{BASE_URL}/bodega.jpg",  # Cambia a .mp4 cuando subas el vídeo
         "desc_base": (
             "Entre barriles petrificados descansan contenedores tecnológicos sellados al vacío. Uno de ellos guarda una **Célula de Energía** "
             "protegida por un sistema de tres válvulas de presión. Al fondo, una compuerta blindada con cerradura de bronce bloquea el paso."
         ),
         "conexiones": ["cubierta", "laboratorio"],
-        "personaje": None
+        "personaje": None,
+        "explorar": [
+            ("🛢️ Golpear los barriles de provisión", "Suenan completamente huecos y secos, como madera fosilizada de hace siglos. Al menos las ratas abandonaron este barco hace mucho."),
+            ("👂 Pegar el oído a la compuerta blindada", "Desde el otro lado llega una vibración rítmica parecida a un latido grave, acompañada por el chasquido intermitente de arcos eléctricos.")
+        ]
     },
     "laboratorio": {
         "titulo": "💠 El Núcleo — Laboratorio Oculto (Sala 5)",
-        "imagen": f"{BASE_URL}/laboratorio.jpg",
+        "imagen": f"{BASE_URL}/laboratorio.mp4",
         "desc_base": (
             "El aire huele a ozono. En el centro flota un icosaedro de cristal suspendido en anillos magnéticos. "
             "A su lado, encadenado pero vivo tras 200 años, el **Capitán Edward Blackthorn** te observa agotado. "
-            "La consola central exige una palabra de autorización cifrada."
+            "La consola central exige una palabra de autorización cifrada en **ROT+5**."
         ),
         "conexiones": ["bodega"],
         "personaje": {
             "nombre": "Capitán Edward Blackthorn",
             "dialogo": "«¡No lo apagues sin estabilizarlo! Si el núcleo colapsa, lo que hay al otro lado cruzará a nuestro océano.»"
-        }
+        },
+        "explorar": [
+            ("⛓️ Examinar las cadenas del Capitán", "No son de hierro común; tienen grabados los mismos circuitos cian que recorren la cubierta. Le mantienen anclado al tiempo presente."),
+            ("⚡ Acercar la mano al campo magnético", "El vello de tu brazo se eriza al instante y durante un segundo sientes un cosquilleo frío, como si estuvieras recordando un futuro que aún no has vivido.")
+        ]
     }
 }
 
@@ -114,7 +153,7 @@ MUNDO = {
 def inicializar_juego():
     if "inicializado" not in st.session_state:
         st.session_state.inicializado = True
-        st.session_state.pantalla = "portada"  # "portada" o "jugando"
+        st.session_state.pantalla = "portada"
         st.session_state.sala_actual = "cubierta"
         st.session_state.estabilidad = 100
         st.session_state.inventario = []
@@ -123,9 +162,15 @@ def inicializar_juego():
 
         st.session_state.flags = {
             "diario_encontrado": False,
+            "catalejo_encontrado": False,
+            "frag1_encontrado": False,
+            "frag2_encontrado": False,
+            "frag3_encontrado": False,
+            "nota_mantenimiento": False,
+            "mapa_ensamblado": False,
             "camarote_desbloqueado": False,
             "cofre_abierto": False,
-            "decodificador_recogido": False,
+            "timon_resuelto": False,
             "celula_recogida": False,
             "laboratorio_abierto": False,
             "nucleo_desbloqueado": False
@@ -136,12 +181,23 @@ def reiniciar_juego():
         del st.session_state[key]
     inicializar_juego()
 
-def registrar_evento(mensaje: str, coste_energia: int = 4):
+def registrar_evento(mensaje: str, coste_energia: int = 3):
     st.session_state.log.insert(0, mensaje)
     st.session_state.estabilidad = max(0, st.session_state.estabilidad - coste_energia)
 
     if st.session_state.estabilidad == 0 and st.session_state.final is None:
         st.session_state.final = "colapso"
+
+def renderizar_media(ruta: str, es_portada: bool = False):
+    if ruta.endswith(".mp4"):
+        if es_portada:
+            # La portada arranca silenciada para que el navegador permita el autoplay
+            st.video(ruta, loop=True, autoplay=True, muted=True)
+        else:
+            # En las salas interiores ya hubo clic, así que el audio se reproduce solo
+            st.video(ruta, loop=True, autoplay=True, muted=False)
+    else:
+        st.image(ruta, use_container_width=True)
 
 
 # ==============================================================================
@@ -154,15 +210,15 @@ inicializar_juego()
 # --- PANTALLA 1: PORTADA E INICIO ---
 if st.session_state.pantalla == "portada":
     col_izq, col_der = st.columns([5, 4])
-    
+
     with col_izq:
-        st.video(f"{BASE_URL}/portada.mp4", loop=True, autoplay=True, muted=True)
-            
+        renderizar_media(f"{BASE_URL}/portada.mp4", es_portada=True)
+
     with col_der:
         st.title("🏴‍☠️ LA MALDICIÓN DEL HORIZONTE")
         st.subheader("Una aventura temporal en alta mar")
         st.write("")
-        
+
         st.markdown(
             "Hace más de 200 años, el galeón pirata *El Horizonte* desapareció sin dejar rastro "
             "mientras su capitán, Edward Blackthorn, buscaba un tesoro donde el tiempo deja de existir.\n\n"
@@ -171,10 +227,10 @@ if st.session_state.pantalla == "portada":
             "de energía azulada recorren la madera del navío.\n\n"
             "**¿Serás capaz de descifrar sus secretos antes de que el núcleo colapse?**"
         )
-        
+
         st.divider()
-        st.caption("🎮 Mecánicas: Exploración, decisiones, inventario y puzles criptográficos.")
-        
+        st.caption("🎮 Mecánicas: Exploración, inventario, puzles lógicos y criptografía ROT-5.")
+
         if st.button("🚢 EMPEZAR EXPEDICIÓN", type="primary", use_container_width=True):
             st.session_state.pantalla = "jugando"
             st.rerun()
@@ -189,6 +245,19 @@ with st.sidebar:
         for item in st.session_state.inventario:
             with st.expander(f"🔹 {item}", expanded=False):
                 st.write(OBJETOS_INFO.get(item, "Objeto misterioso."))
+
+    # Botón para ensamblar los 3 fragmentos de mapa
+    f = st.session_state.flags
+    if (f["frag1_encontrado"] and f["frag2_encontrado"] and f["frag3_encontrado"]) and not f["mapa_ensamblado"]:
+        st.divider()
+        if st.button("🧩 Unir los 3 fragmentos del Mapa Estelar", type="primary", use_container_width=True):
+            f["mapa_ensamblado"] = True
+            for frag in ["Fragmento de Carta (1/3)", "Fragmento de Carta (2/3)", "Fragmento de Carta (3/3)"]:
+                if frag in st.session_state.inventario:
+                    st.session_state.inventario.remove(frag)
+            st.session_state.inventario.append("Mapa Estelar Completo")
+            registrar_evento("¡Los tres fragmentos encajan con un destello azulado! Obtienes el 'Mapa Estelar Completo'.", coste_energia=0)
+            st.rerun()
 
     st.divider()
     st.subheader("🧭 Estado de la Expedición")
@@ -214,8 +283,9 @@ if st.session_state.final is not None:
     elif st.session_state.final == "regreso":
         st.success("🌅 **FINAL A: EL REGRESO**")
         st.write(
-            "Descifras el código 'HORIZONTE', insertas la Célula de Energía y sigues el Mapa Estelar. El zumbido del icosaedro "
-            "se armoniza, la niebla se disipa y el galeón regresa a aguas conocidas del siglo XVIII. El Capitán Blackthorn por fin descansa."
+            "Cifras 'HORIZONTE' en ROT+5 ('MTWNETSYJ'), insertas la Célula de Energía y sigues el Mapa Estelar Completo. "
+            "El zumbido del icosaedro se armoniza, la niebla se disipa y el galeón regresa a aguas conocidas del siglo XVIII. "
+            "El Capitán Blackthorn por fin descansa."
         )
     elif st.session_state.final == "sacrificio":
         st.warning("🛡️ **FINAL B: EL SACRIFICIO**")
@@ -244,10 +314,7 @@ flags = st.session_state.flags
 st.title(datos_sala["titulo"])
 st.info(datos_sala["desc_base"])
 
-if datos_sala["imagen"].endswith(".mp4"):
-    st.video(datos_sala["imagen"], loop=True, autoplay=True, muted=True)
-else:
-    st.image(datos_sala["imagen"], use_container_width=True)
+renderizar_media(datos_sala["imagen"], es_portada=False)
 
 st.divider()
 
@@ -267,6 +334,20 @@ with col_acciones:
         else:
             st.caption("✅ *Ya has recogido el Diario de Blackthorn.*")
 
+        if not flags["catalejo_encontrado"]:
+            if st.button("🔭 Recoger algo metálico brillando cerca de la barandilla", use_container_width=True):
+                flags["catalejo_encontrado"] = True
+                st.session_state.inventario.append("Catalejo Roto")
+                registrar_evento("Encontraste el 'Catalejo Roto'. Tiene una inscripción grabada en la lente.")
+                st.rerun()
+
+        if not flags["frag1_encontrado"]:
+            if st.button("🗺️ Buscar bajo los cabos enrollados junto al cañón", use_container_width=True):
+                flags["frag1_encontrado"] = True
+                st.session_state.inventario.append("Fragmento de Carta (1/3)")
+                registrar_evento("¡Encontraste el Fragmento de Carta (1/3)!")
+                st.rerun()
+
         if not flags["camarote_desbloqueado"]:
             with st.form("candado_camarote"):
                 codigo = st.text_input("🔐 Candado del Camarote (4 dígitos):", max_chars=4, placeholder="Ej: 0000")
@@ -281,28 +362,71 @@ with col_acciones:
 
     # SALA 2: CAMAROTE
     elif sala_id == "camarote":
-        if not flags["cofre_abierto"]:
-            if st.button("🧰 Forzar el cofre reforzado", use_container_width=True):
-                flags["cofre_abierto"] = True
-                st.session_state.inventario.extend(["Llave de Bronce", "Mapa Estelar Anómalo"])
-                registrar_evento("Abriste el cofre: obtienes la 'Llave de Bronce' y el 'Mapa Estelar Anómalo'.")
+        if not flags["frag2_encontrado"]:
+            if st.button("📄 Revisar los papeles sueltos del escritorio", use_container_width=True):
+                flags["frag2_encontrado"] = True
+                st.session_state.inventario.append("Fragmento de Carta (2/3)")
+                registrar_evento("Entre los planos encontraste el Fragmento de Carta (2/3).")
                 st.rerun()
+
+        if not flags["cofre_abierto"]:
+            st.markdown("#### 🧰 Cofre Reforzado (Cerradura de Rumbos)")
+            st.caption("El cierre mecánico tiene tres discos con puntos cardinales. ¿Qué pista oculta la sala?")
+            with st.form("form_cofre"):
+                c1 = st.selectbox("Disco 1:", ["N", "S", "E", "O"], key="d1")
+                c2 = st.selectbox("Disco 2:", ["N", "S", "E", "O"], key="d2")
+                c3 = st.selectbox("Disco 3:", ["N", "S", "E", "O"], key="d3")
+                if st.form_submit_button("Abrir cofre"):
+                    if (c1, c2, c3) == ("N", "E", "O"):
+                        flags["cofre_abierto"] = True
+                        st.session_state.inventario.append("Llave de Bronce")
+                        registrar_evento("¡El cofre cede! Obtienes la 'Llave de Bronce'.")
+                        st.rerun()
+                    else:
+                        registrar_evento(f"El rumbo {c1}-{c2}-{c3} no encaja. El cofre permanece sellado.", coste_energia=4)
+                        st.rerun()
         else:
-            st.caption("✅ *El cofre está vacío. Ya tienes la Llave de Bronce y el Mapa Estelar.*")
+            st.caption("✅ *El cofre está abierto. Ya tienes la Llave de Bronce.*")
 
     # SALA 4: PUENTE DE MANDO
     elif sala_id == "puente":
-        if not flags["decodificador_recogido"]:
-            if st.button("📟 Tomar el Decodificador Rúnico de la bitácora", use_container_width=True):
-                flags["decodificador_recogido"] = True
-                st.session_state.inventario.append("Decodificador Rúnico")
-                registrar_evento("Recogiste el 'Decodificador Rúnico'. Revisa su inscripción en la mochila.")
-                st.rerun()
+        if not flags["timon_resuelto"]:
+            st.markdown("#### ☸️ Acertijo del Timón")
+            st.caption("El Decodificador Rúnico está incrustado en el eje del timón. Ordena los 4 símbolos según la pista grabada en el Catalejo Roto.")
+            simbolos = ["⚓ Ancla", "🧭 Brújula", "🌙 Luna", "⚡ Rayo"]
+            with st.form("form_timon"):
+                s1 = st.selectbox("1.º Símbolo:", simbolos, index=0)
+                s2 = st.selectbox("2.º Símbolo:", simbolos, index=1)
+                s3 = st.selectbox("3.º Símbolo:", simbolos, index=2)
+                s4 = st.selectbox("4.º Símbolo:", simbolos, index=3)
+                if st.form_submit_button("Alinear timón"):
+                    if (s1, s2, s3, s4) == ("🌙 Luna", "⚡ Rayo", "🧭 Brújula", "⚓ Ancla"):
+                        flags["timon_resuelto"] = True
+                        st.session_state.inventario.append("Decodificador Rúnico")
+                        registrar_evento("¡El timón gira con un chasquido metálico y libera el 'Decodificador Rúnico'!")
+                        st.rerun()
+                    else:
+                        registrar_evento("Los engranajes chirrían y vuelven a su posición original. Orden incorrecto.", coste_energia=5)
+                        st.rerun()
         else:
-            st.caption("✅ *Ya llevas contigo el Decodificador Rúnico.*")
+            st.caption("✅ *El timón está alineado y ya llevas contigo el Decodificador Rúnico.*")
 
     # SALA 3: BODEGA -> PUZLE DE VÁLVULAS
     elif sala_id == "bodega":
+        if not flags["frag3_encontrado"]:
+            if st.button("🗺️ Inspeccionar la caja rota junto a la escalera", use_container_width=True):
+                flags["frag3_encontrado"] = True
+                st.session_state.inventario.append("Fragmento de Carta (3/3)")
+                registrar_evento("¡Encontraste el Fragmento de Carta (3/3)! Revisa tu mochila lateral.")
+                st.rerun()
+
+        if not flags["nota_mantenimiento"]:
+            if st.button("📄 Recoger el pergamino manchado junto al cilindro", use_container_width=True):
+                flags["nota_mantenimiento"] = True
+                st.session_state.inventario.append("Nota de Mantenimiento")
+                registrar_evento("Recogiste la 'Nota de Mantenimiento'. Léela en la mochila para saber cómo acceder al Núcleo.")
+                st.rerun()
+
         if not flags["celula_recogida"]:
             st.markdown("#### ⚙️ Puzle de Contención: Válvulas de la Célula")
             st.write(
@@ -341,44 +465,40 @@ with col_acciones:
             else:
                 st.warning("🔒 La compuerta del fondo requiere una llave especial para abrirse.")
 
-    # SALA 5: LABORATORIO -> PUZLE CRIPTOGRÁFICO ROT-5
+    # SALA 5: LABORATORIO -> PUZLE CRIPTOGRÁFICO ROT+5 (SIN SLIDER)
     elif sala_id == "laboratorio":
         tiene_celula = "Célula de Energía" in st.session_state.inventario
-        tiene_mapa = "Mapa Estelar Anómalo" in st.session_state.inventario
-        tiene_deco = "Decodificador Rúnico" in st.session_state.inventario
+        tiene_mapa = "Mapa Estelar Completo" in st.session_state.inventario
 
         if not flags["nucleo_desbloqueado"]:
-            st.markdown("#### 🔐 Consola de Seguridad del Núcleo (Cifrado César)")
-            mensaje_cifrado = "MTWNETSYJ"
-            st.warning(f"📡 **SECUENCIA INTERCEPTADA EN PANTALLA:** `{mensaje_cifrado}`")
-
-            if tiene_deco:
-                st.success("📟 **Decodificador Rúnico acoplado:** Usa el dial para rotar el alfabeto y leer el mensaje.")
-                rot_elegido = st.slider("Desplazamiento ROT a aplicar:", min_value=0, max_value=25, value=0)
-                st.code(f"Texto traducido: {descifrar_rot(mensaje_cifrado, rot_elegido)}", language="text")
-            else:
-                st.caption("💡 *Pista: Si tuvieras el Decodificador del Puente de Mando podrías rotar las letras automáticamente (ROT-5).*")
+            st.markdown("#### 🔐 Consola de Seguridad del Núcleo (Cifrado ROT+5)")
+            st.warning(
+                "📡 **MENSAJE DEL SISTEMA:**\n\n"
+                "«Introduce el verdadero nombre del navío **cifrado en ROT+5** (desplaza cada letra 5 posiciones hacia adelante en el alfabeto inglés de 26 letras).»"
+            )
+            st.caption("💡 *Pista: Coge papel y lápiz. Si tienes el Decodificador Rúnico o la Nota de Mantenimiento, consúltalos en la mochila.*")
 
             with st.form("form_rot_final"):
-                palabra_clave = st.text_input("Introduce la palabra de autorización descifrada:", placeholder="En mayúsculas...")
+                clave_cifrada = st.text_input("Introduce la palabra cifrada en ROT+5:", placeholder="En mayúsculas...")
                 if st.form_submit_button("Validar secuencia en la consola", type="primary"):
-                    if palabra_clave.strip().upper() == "HORIZONTE":
+                    esperada = cifrar_rot("HORIZONTE", 5)  # MTWNETSYJ
+                    if clave_cifrada.strip().upper() == esperada:
                         flags["nucleo_desbloqueado"] = True
-                        registrar_evento("¡ACCESO CONCEDIDO! La secuencia 'HORIZONTE' desbloquea los controles maestros del Núcleo.")
+                        registrar_evento(f"¡ACCESO CONCEDIDO! La secuencia '{esperada}' desbloquea los controles maestros del Núcleo.")
                         st.rerun()
                     else:
-                        registrar_evento(f"Secuencia '{palabra_clave}' rechazada por el Núcleo. El reactor sufre una sacudida.", coste_energia=8)
+                        registrar_evento(f"Secuencia '{clave_cifrada}' rechazada por el Núcleo. El reactor sufre una sacudida.", coste_energia=8)
                         st.rerun()
 
         else:
             st.success("🔓 **Consola Maestra Desbloqueada — Elige el destino del Horizonte:**")
 
             if tiene_celula and tiene_mapa:
-                if st.button("💠 Estabilizar el Núcleo (Requiere Célula + Mapa)", type="primary", use_container_width=True):
+                if st.button("💠 Estabilizar el Núcleo (Requiere Célula + Mapa Completo)", type="primary", use_container_width=True):
                     st.session_state.final = "regreso"
                     st.rerun()
             else:
-                st.caption("🔒 *Para estabilizar el Núcleo necesitas también la 'Célula de Energía' y el 'Mapa Estelar Anómalo'.*")
+                st.caption("🔒 *Para estabilizar el Núcleo necesitas la 'Célula de Energía' y el 'Mapa Estelar Completo' (une los 3 fragmentos en tu mochila).*")
 
             if st.button("💥 Sobrecargar y destruir el Núcleo", use_container_width=True):
                 st.session_state.final = "sacrificio"
@@ -387,6 +507,14 @@ with col_acciones:
             if st.button("🌌 Abrir la brecha al máximo", use_container_width=True):
                 st.session_state.final = "otro_lado"
                 st.rerun()
+
+    # ACCIONES DE EXPLORACIÓN ATMOSFÉRICA (Sin relación con acertijos)
+    st.divider()
+    st.caption("👁️ *Explorar el entorno:*")
+    for etiqueta, descripcion in datos_sala.get("explorar", []):
+        if st.button(etiqueta, use_container_width=True):
+            registrar_evento(descripcion, coste_energia=0)
+            st.rerun()
 
 with col_nav:
     if datos_sala["personaje"] is not None:
@@ -405,10 +533,10 @@ with col_nav:
         else:
             if st.button(f"➡️ Ir a {MUNDO[destino]['titulo']}", use_container_width=True):
                 st.session_state.sala_actual = destino
-                registrar_evento(f"Te desplazas hacia: {MUNDO[destino]['titulo']}.", coste_energia=4)
+                registrar_evento(f"Te desplazas hacia: {MUNDO[destino]['titulo']}.", coste_energia=3)
                 st.rerun()
 
 st.divider()
 st.subheader("📖 Diario de Investigación (Últimos sucesos)")
-for entrada in st.session_state.log[:5]:
+for entrada in st.session_state.log[:6]:
     st.markdown(f"- {entrada}")
