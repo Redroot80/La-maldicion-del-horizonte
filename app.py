@@ -294,6 +294,22 @@ with st.sidebar:
             registrar_evento("¡Los tres fragmentos encajan con un destello azulado! Obtienes el 'Mapa Estelar Completo'.", coste_energia=0)
             st.rerun()
 
+    # 5. BANDA SONORA DE FONDO (VOLUMEN AL 35%)
+    st.divider()
+    st.subheader("🎵 Banda Sonora")
+    st.components.v1.html(
+        f"""
+        <audio id="bg-music" controls autoplay loop style="width: 100%; height: 32px;">
+            <source src="{BASE_URL}/horizonte.mp3" type="audio/mp3">
+        </audio>
+        <script>
+            var audio = document.getElementById("bg-music");
+            audio.volume = 0.35;  // Volumen inicial al 35% (ajusta entre 0.1 y 1.0)
+        </script>
+        """,
+        height=45
+    )
+
     st.divider()
     if st.button("🔄 Reiniciar Aventura", use_container_width=True):
         reiniciar_juego()
