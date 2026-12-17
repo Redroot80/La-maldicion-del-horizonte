@@ -236,9 +236,46 @@ if st.session_state.pantalla == "portada":
             st.rerun()
     st.stop()
 
-# --- BARRA LATERAL: MOCHILA Y ESTADO ---
+# Variables de la sala actual para usarlas también en la barra lateral
+sala_id = st.session_state.sala_actual
+datos_sala = MUNDO[sala_id]
+flags = st.session_state.flags
+
+# --- BARRA LATERAL IZQUIERDA (ORDEN SOLICITADO) ---
 with st.sidebar:
-    st.header("🎒 Mochila e Inventario")
+    # 1. ESTADO DE LA EXPEDICIÓN
+    st.subheader("🧭 Estado de la Expedición")
+    st.write(f"**Ubicación:** {datos_sala['titulo']}")
+    st.progress(st.session_state.estabilidad / 100, text=f"Estabilidad del Núcleo: {st.session_state.estabilidad}%")
+
+    st.divider()
+
+    # 2. MOVERSE A...
+    st.subheader("🚪 Moverse a...")
+    for destino in datos_sala["conexiones"]:
+        if destino == "camarote" and not flags["camarote_desbloqueado"]:
+            st.button(f"🔒 {MUNDO[destino]['titulo']} (Cerrado)", disabled=True, use_container_width=True)
+        elif destino == "laboratorio" and not flags["laboratorio_abierto"]:
+            st.button(f"🔒 {MUNDO[destino]['titulo']} (Cerrado)", disabled=True, use_container_width=True)
+        else:
+            if st.button(f"➡️ Ir a {MUNDO[destino]['titulo']}", use_container_width=True):
+                st.session_state.sala_actual = destino
+                registrar_evento(f"Te desplazas hacia: {MUNDO[destino]['titulo']}.", coste_energia=3)
+                st.rerun()
+
+    st.divider()
+
+    # 3. TRIPULACIÓN
+    if datos_sala["personaje"] is not None:
+        st.subheader("🗣️ Tripulación")
+        pj = datos_sala["personaje"]
+        if st.button(f"Hablar con {pj['nombre']}", use_container_width=True):
+            registrar_evento(f"{pj['nombre']}: {pj['dialogo']}", coste_energia=2)
+            st.rerun()
+        st.divider()
+
+    # 4. MOCHILA E INVENTARIO
+    st.subheader("🎒 Mochila e Inventario")
     if not st.session_state.inventario:
         st.caption("Tu mochila está vacía. Explora las salas para recoger objetos.")
     else:
@@ -246,23 +283,16 @@ with st.sidebar:
             with st.expander(f"🔹 {item}", expanded=False):
                 st.write(OBJETOS_INFO.get(item, "Objeto misterioso."))
 
-    # Botón para ensamblar los 3 fragmentos de mapa
-    f = st.session_state.flags
-    if (f["frag1_encontrado"] and f["frag2_encontrado"] and f["frag3_encontrado"]) and not f["mapa_ensamblado"]:
-        st.divider()
+    if (flags["frag1_encontrado"] and flags["frag2_encontrado"] and flags["frag3_encontrado"]) and not flags["mapa_ensamblado"]:
+        st.write("")
         if st.button("🧩 Unir los 3 fragmentos del Mapa Estelar", type="primary", use_container_width=True):
-            f["mapa_ensamblado"] = True
+            flags["mapa_ensamblado"] = True
             for frag in ["Fragmento de Carta (1/3)", "Fragmento de Carta (2/3)", "Fragmento de Carta (3/3)"]:
                 if frag in st.session_state.inventario:
                     st.session_state.inventario.remove(frag)
             st.session_state.inventario.append("Mapa Estelar Completo")
             registrar_evento("¡Los tres fragmentos encajan con un destello azulado! Obtienes el 'Mapa Estelar Completo'.", coste_energia=0)
             st.rerun()
-
-    st.divider()
-    st.subheader("🧭 Estado de la Expedición")
-    st.write(f"**Ubicación:** {MUNDO[st.session_state.sala_actual]['titulo']}")
-    st.progress(st.session_state.estabilidad / 100, text=f"Estabilidad del Núcleo: {st.session_state.estabilidad}%")
 
     st.divider()
     if st.button("🔄 Reiniciar Aventura", use_container_width=True):
@@ -307,23 +337,24 @@ if st.session_state.final is not None:
     st.stop()
 
 # --- PANTALLA PRINCIPAL ---
-sala_id = st.session_state.sala_actual
-datos_sala = MUNDO[sala_id]
-flags = st.session_state.flags
-
 st.title(datos_sala["titulo"])
 st.info(datos_sala["desc_base"])
 
 renderizar_media(datos_sala["imagen"], es_portada=False)
 
+# --- DIARIO DE INVESTIGACIÓN (DEBAJO DE LA IMAGEN/VÍDEO) ---
+st.subheader("📖 Diario de Investigación")
+for entrada in st.session_state.log[:4]:
+    st.markdown(f"- {entrada}")
+
 st.divider()
 
-col_acciones, col_nav = st.columns([3, 2])
+col_acciones, col_puzles = st.columns([1, 1])
 
+# --- COLUMNA IZQUIERDA: INVESTIGAR Y RESOLVER (TODO INTEGRADO) ---
 with col_acciones:
     st.subheader("🔍 Investigar y Resolver")
 
-    # SALA 1: CUBIERTA
     if sala_id == "cubierta":
         if not flags["diario_encontrado"]:
             if st.button("🔎 Registrar restos junto al palo mayor", use_container_width=True):
@@ -348,19 +379,6 @@ with col_acciones:
                 registrar_evento("¡Encontraste el Fragmento de Carta (1/3)!")
                 st.rerun()
 
-        if not flags["camarote_desbloqueado"]:
-            with st.form("candado_camarote"):
-                codigo = st.text_input("🔐 Candado del Camarote (4 dígitos):", max_chars=4, placeholder="Ej: 0000")
-                if st.form_submit_button("Probar combinación"):
-                    if codigo.strip() == "1715":
-                        flags["camarote_desbloqueado"] = True
-                        registrar_evento("¡Clic! El candado del camarote se abre con el código 1715.")
-                        st.rerun()
-                    else:
-                        registrar_evento(f"Probaste '{codigo}', pero el candado sigue bloqueado.", coste_energia=5)
-                        st.rerun()
-
-    # SALA 2: CAMAROTE
     elif sala_id == "camarote":
         if not flags["frag2_encontrado"]:
             if st.button("📄 Revisar los papeles sueltos del escritorio", use_container_width=True):
@@ -369,49 +387,6 @@ with col_acciones:
                 registrar_evento("Entre los planos encontraste el Fragmento de Carta (2/3).")
                 st.rerun()
 
-        if not flags["cofre_abierto"]:
-            st.markdown("#### 🧰 Cofre Reforzado (Cerradura de Rumbos)")
-            st.caption("El cierre mecánico tiene tres discos con puntos cardinales. ¿Qué pista oculta la sala?")
-            with st.form("form_cofre"):
-                c1 = st.selectbox("Disco 1:", ["N", "S", "E", "O"], key="d1")
-                c2 = st.selectbox("Disco 2:", ["N", "S", "E", "O"], key="d2")
-                c3 = st.selectbox("Disco 3:", ["N", "S", "E", "O"], key="d3")
-                if st.form_submit_button("Abrir cofre"):
-                    if (c1, c2, c3) == ("N", "E", "O"):
-                        flags["cofre_abierto"] = True
-                        st.session_state.inventario.append("Llave de Bronce")
-                        registrar_evento("¡El cofre cede! Obtienes la 'Llave de Bronce'.")
-                        st.rerun()
-                    else:
-                        registrar_evento(f"El rumbo {c1}-{c2}-{c3} no encaja. El cofre permanece sellado.", coste_energia=4)
-                        st.rerun()
-        else:
-            st.caption("✅ *El cofre está abierto. Ya tienes la Llave de Bronce.*")
-
-    # SALA 4: PUENTE DE MANDO
-    elif sala_id == "puente":
-        if not flags["timon_resuelto"]:
-            st.markdown("#### ☸️ Acertijo del Timón")
-            st.caption("El Decodificador Rúnico está incrustado en el eje del timón. Ordena los 4 símbolos según la pista grabada en el Catalejo Roto.")
-            simbolos = ["⚓ Ancla", "🧭 Brújula", "🌙 Luna", "⚡ Rayo"]
-            with st.form("form_timon"):
-                s1 = st.selectbox("1.º Símbolo:", simbolos, index=0)
-                s2 = st.selectbox("2.º Símbolo:", simbolos, index=1)
-                s3 = st.selectbox("3.º Símbolo:", simbolos, index=2)
-                s4 = st.selectbox("4.º Símbolo:", simbolos, index=3)
-                if st.form_submit_button("Alinear timón"):
-                    if (s1, s2, s3, s4) == ("🌙 Luna", "⚡ Rayo", "🧭 Brújula", "⚓ Ancla"):
-                        flags["timon_resuelto"] = True
-                        st.session_state.inventario.append("Decodificador Rúnico")
-                        registrar_evento("¡El timón gira con un chasquido metálico y libera el 'Decodificador Rúnico'!")
-                        st.rerun()
-                    else:
-                        registrar_evento("Los engranajes chirrían y vuelven a su posición original. Orden incorrecto.", coste_energia=5)
-                        st.rerun()
-        else:
-            st.caption("✅ *El timón está alineado y ya llevas contigo el Decodificador Rúnico.*")
-
-    # SALA 3: BODEGA -> PUZLE DE VÁLVULAS
     elif sala_id == "bodega":
         if not flags["frag3_encontrado"]:
             if st.button("🗺️ Inspeccionar la caja rota junto a la escalera", use_container_width=True):
@@ -427,13 +402,84 @@ with col_acciones:
                 registrar_evento("Recogiste la 'Nota de Mantenimiento'. Léela en la mochila para saber cómo acceder al Núcleo.")
                 st.rerun()
 
+    # Acciones atmosféricas integradas directamente en la misma lista
+    for etiqueta, descripcion in datos_sala.get("explorar", []):
+        if st.button(etiqueta, use_container_width=True):
+            registrar_evento(descripcion, coste_energia=0)
+            st.rerun()
+
+# --- COLUMNA DERECHA: RESOLUCIÓN DE PUZLES Y MECANISMOS ---
+with col_puzles:
+    st.subheader("🧩 Mecanismos y Acertijos")
+
+    # SALA 1: CUBIERTA
+    if sala_id == "cubierta":
+        if not flags["camarote_desbloqueado"]:
+            with st.form("candado_camarote"):
+                codigo = st.text_input("🔐 Candado del Camarote (4 dígitos):", max_chars=4, placeholder="Ej: 0000")
+                if st.form_submit_button("Probar combinación", type="primary"):
+                    if codigo.strip() == "1715":
+                        flags["camarote_desbloqueado"] = True
+                        registrar_evento("¡Clic! El candado del camarote se abre con el código 1715.")
+                        st.rerun()
+                    else:
+                        registrar_evento(f"Probaste '{codigo}', pero el candado sigue bloqueado.", coste_energia=5)
+                        st.rerun()
+        else:
+            st.success("🔓 El candado del Camarote está abierto.")
+
+    # SALA 2: CAMAROTE
+    elif sala_id == "camarote":
+        if not flags["cofre_abierto"]:
+            st.markdown("**🧰 Cofre Reforzado (Cerradura de Rumbos)**")
+            st.caption("El cierre mecánico tiene tres discos con puntos cardinales. ¿Qué pista oculta la sala?")
+            with st.form("form_cofre"):
+                c1 = st.selectbox("Disco 1:", ["N", "S", "E", "O"], key="d1")
+                c2 = st.selectbox("Disco 2:", ["N", "S", "E", "O"], key="d2")
+                c3 = st.selectbox("Disco 3:", ["N", "S", "E", "O"], key="d3")
+                if st.form_submit_button("Abrir cofre", type="primary"):
+                    if (c1, c2, c3) == ("N", "E", "O"):
+                        flags["cofre_abierto"] = True
+                        st.session_state.inventario.append("Llave de Bronce")
+                        registrar_evento("¡El cofre cede! Obtienes la 'Llave de Bronce'.")
+                        st.rerun()
+                    else:
+                        registrar_evento(f"El rumbo {c1}-{c2}-{c3} no encaja. El cofre permanece sellado.", coste_energia=4)
+                        st.rerun()
+        else:
+            st.success("✅ El cofre está abierto. Ya tienes la Llave de Bronce.")
+
+    # SALA 4: PUENTE DE MANDO
+    elif sala_id == "puente":
+        if not flags["timon_resuelto"]:
+            st.markdown("**☸️ Acertijo del Timón**")
+            st.caption("El Decodificador Rúnico está incrustado en el eje del timón. Ordena los 4 símbolos según la pista del Catalejo Roto.")
+            simbolos = ["⚓ Ancla", "🧭 Brújula", "🌙 Luna", "⚡ Rayo"]
+            with st.form("form_timon"):
+                s1 = st.selectbox("1.º Símbolo:", simbolos, index=0)
+                s2 = st.selectbox("2.º Símbolo:", simbolos, index=1)
+                s3 = st.selectbox("3.º Símbolo:", simbolos, index=2)
+                s4 = st.selectbox("4.º Símbolo:", simbolos, index=3)
+                if st.form_submit_button("Alinear timón", type="primary"):
+                    if (s1, s2, s3, s4) == ("🌙 Luna", "⚡ Rayo", "🧭 Brújula", "⚓ Ancla"):
+                        flags["timon_resuelto"] = True
+                        st.session_state.inventario.append("Decodificador Rúnico")
+                        registrar_evento("¡El timón gira con un chasquido metálico y libera el 'Decodificador Rúnico'!")
+                        st.rerun()
+                    else:
+                        registrar_evento("Los engranajes chirrían y vuelven a su posición original. Orden incorrecto.", coste_energia=5)
+                        st.rerun()
+        else:
+            st.success("✅ El timón está alineado y ya llevas el Decodificador Rúnico.")
+
+    # SALA 3: BODEGA
+    elif sala_id == "bodega":
         if not flags["celula_recogida"]:
-            st.markdown("#### ⚙️ Puzle de Contención: Válvulas de la Célula")
+            st.markdown("**⚙️ Puzle de Contención: Válvulas de la Célula**")
             st.write(
-                "Una placa de bronce junto al cilindro marca las condiciones de apertura:\n"
-                "- **1.** La suma total de las tres válvulas debe ser exactamente **100 bares**.\n"
-                "- **2.** La válvula **Alfa** debe marcar el **doble** que **Gamma**.\n"
-                "- **3.** La válvula **Beta** debe marcar **10 bares más** que **Alfa**."
+                "- **1.** La suma total debe ser exactamente **100 bares**.\n"
+                "- **2.** **Alfa** debe marcar el **doble** que **Gamma**.\n"
+                "- **3.** **Beta** debe marcar **10 bares más** que **Alfa**."
             )
             with st.form("puzle_valvulas"):
                 v_alfa = st.number_input("Válvula Alfa (bares):", min_value=0, max_value=100, value=20, step=1)
@@ -453,7 +499,7 @@ with col_acciones:
                         )
                         st.rerun()
         else:
-            st.caption("✅ *Contenedor despresurizado. Ya tienes la Célula de Energía.*")
+            st.success("✅ Contenedor despresurizado. Ya tienes la Célula de Energía.")
 
         st.write("")
         if not flags["laboratorio_abierto"]:
@@ -465,18 +511,18 @@ with col_acciones:
             else:
                 st.warning("🔒 La compuerta del fondo requiere una llave especial para abrirse.")
 
-    # SALA 5: LABORATORIO -> PUZLE CRIPTOGRÁFICO ROT+5 (SIN SLIDER)
+    # SALA 5: LABORATORIO
     elif sala_id == "laboratorio":
         tiene_celula = "Célula de Energía" in st.session_state.inventario
         tiene_mapa = "Mapa Estelar Completo" in st.session_state.inventario
 
         if not flags["nucleo_desbloqueado"]:
-            st.markdown("#### 🔐 Consola de Seguridad del Núcleo (Cifrado ROT+5)")
+            st.markdown("**🔐 Consola de Seguridad del Núcleo (Cifrado ROT+5)**")
             st.warning(
-                "📡 **MENSAJE DEL SISTEMA:**\n\n"
-                "«Introduce el verdadero nombre del navío **cifrado en ROT+5** (desplaza cada letra 5 posiciones hacia adelante en el alfabeto inglés de 26 letras).»"
+                "📡 «Introduce el verdadero nombre del navío **cifrado en ROT+5** "
+                "(desplaza cada letra 5 posiciones hacia adelante en el alfabeto inglés de 26 letras).»"
             )
-            st.caption("💡 *Pista: Coge papel y lápiz. Si tienes el Decodificador Rúnico o la Nota de Mantenimiento, consúltalos en la mochila.*")
+            st.caption("💡 *Pista: Coge papel y lápiz. Consulta el Decodificador Rúnico o la Nota de Mantenimiento en tu mochila.*")
 
             with st.form("form_rot_final"):
                 clave_cifrada = st.text_input("Introduce la palabra cifrada en ROT+5:", placeholder="En mayúsculas...")
@@ -489,12 +535,11 @@ with col_acciones:
                     else:
                         registrar_evento(f"Secuencia '{clave_cifrada}' rechazada por el Núcleo. El reactor sufre una sacudida.", coste_energia=8)
                         st.rerun()
-
         else:
             st.success("🔓 **Consola Maestra Desbloqueada — Elige el destino del Horizonte:**")
 
             if tiene_celula and tiene_mapa:
-                if st.button("💠 Estabilizar el Núcleo (Requiere Célula + Mapa Completo)", type="primary", use_container_width=True):
+                if st.button("💠 Estabilizar el Núcleo (Célula + Mapa Completo)", type="primary", use_container_width=True):
                     st.session_state.final = "regreso"
                     st.rerun()
             else:
@@ -507,36 +552,3 @@ with col_acciones:
             if st.button("🌌 Abrir la brecha al máximo", use_container_width=True):
                 st.session_state.final = "otro_lado"
                 st.rerun()
-
-    # ACCIONES DE EXPLORACIÓN ATMOSFÉRICA (Sin relación con acertijos)
-    st.divider()
-    st.caption("👁️ *Explorar el entorno:*")
-    for etiqueta, descripcion in datos_sala.get("explorar", []):
-        if st.button(etiqueta, use_container_width=True):
-            registrar_evento(descripcion, coste_energia=0)
-            st.rerun()
-
-with col_nav:
-    if datos_sala["personaje"] is not None:
-        st.subheader("🗣️ Tripulación")
-        pj = datos_sala["personaje"]
-        if st.button(f"Hablar con {pj['nombre']}", use_container_width=True):
-            registrar_evento(f"{pj['nombre']}: {pj['dialogo']}", coste_energia=2)
-            st.rerun()
-
-    st.subheader("🚪 Moverse a...")
-    for destino in datos_sala["conexiones"]:
-        if destino == "camarote" and not flags["camarote_desbloqueado"]:
-            st.button(f"🔒 {MUNDO[destino]['titulo']} (Cerrado)", disabled=True, use_container_width=True)
-        elif destino == "laboratorio" and not flags["laboratorio_abierto"]:
-            st.button(f"🔒 {MUNDO[destino]['titulo']} (Cerrado)", disabled=True, use_container_width=True)
-        else:
-            if st.button(f"➡️ Ir a {MUNDO[destino]['titulo']}", use_container_width=True):
-                st.session_state.sala_actual = destino
-                registrar_evento(f"Te desplazas hacia: {MUNDO[destino]['titulo']}.", coste_energia=3)
-                st.rerun()
-
-st.divider()
-st.subheader("📖 Diario de Investigación (Últimos sucesos)")
-for entrada in st.session_state.log[:6]:
-    st.markdown(f"- {entrada}")
