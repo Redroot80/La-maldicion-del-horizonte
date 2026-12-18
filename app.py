@@ -81,7 +81,7 @@ MUNDO = {
     },
     "camarote": {
         "titulo": "🕯️ Camarote del Capitán Blackthorn",
-        "imagen": f"{BASE_URL}/camarote.jpg",  # Cambia a .mp4 cuando subas el vídeo
+        "imagen": f"{BASE_URL}/camarote.mp4",  # Cambia a .mp4 cuando subas el vídeo
         "desc_base": (
             "Un camarote detenido en el tiempo. Sobre el escritorio de roble hay mapas náuticos superpuestos con planos de circuitos. "
             "En la pared cuelga un **cuadro extraño**. En una esquina, un cofre reforzado espera cerrado con un dial de **tres rumbos**. "
@@ -113,7 +113,7 @@ MUNDO = {
     },
     "bodega": {
         "titulo": "📦 Bodega de Carga (Sala 3)",
-        "imagen": f"{BASE_URL}/bodega.jpg",  # Cambia a .mp4 cuando subas el vídeo
+        "imagen": f"{BASE_URL}/bodega.mp4",  # Cambia a .mp4 cuando subas el vídeo
         "desc_base": (
             "Entre barriles petrificados descansan contenedores tecnológicos sellados al vacío. Uno de ellos guarda una **Célula de Energía** "
             "protegida por un sistema de tres válvulas de presión. Al fondo, una compuerta blindada con cerradura de bronce bloquea el paso."
