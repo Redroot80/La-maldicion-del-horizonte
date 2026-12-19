@@ -63,7 +63,7 @@ OBJETOS_INFO = {
 MUNDO = {
     "cubierta": {
         "titulo": "⚓ Cubierta Principal del Horizonte",
-        "imagen": f"{BASE_URL}/cubierta.mp4",  # Cambia a .jpg si aún no subiste el vídeo
+        "imagen": f"{BASE_URL}/cubierta.mp4",
         "desc_base": (
             "La niebla espesa rodea el galeón. Las velas están intactas, pero no hay ni un alma a bordo. "
             "Frente a ti está la puerta pesada del **Camarote del Capitán**, cerrada con un candado numérico de 4 dígitos, "
@@ -81,7 +81,7 @@ MUNDO = {
     },
     "camarote": {
         "titulo": "🕯️ Camarote del Capitán Blackthorn",
-        "imagen": f"{BASE_URL}/camarote.mp4",  # Cambia a .mp4 cuando subas el vídeo
+        "imagen": f"{BASE_URL}/camarote.mp4",
         "desc_base": (
             "Un camarote detenido en el tiempo. Sobre el escritorio de roble hay mapas náuticos superpuestos con planos de circuitos. "
             "En la pared cuelga un **cuadro extraño**. En una esquina, un cofre reforzado espera cerrado con un dial de **tres rumbos**. "
@@ -113,7 +113,7 @@ MUNDO = {
     },
     "bodega": {
         "titulo": "📦 Bodega de Carga (Sala 3)",
-        "imagen": f"{BASE_URL}/bodega.mp4",  # Cambia a .mp4 cuando subas el vídeo
+        "imagen": f"{BASE_URL}/bodega.mp4",
         "desc_base": (
             "Entre barriles petrificados descansan contenedores tecnológicos sellados al vacío. Uno de ellos guarda una **Célula de Energía** "
             "protegida por un sistema de tres válvulas de presión. Al fondo, una compuerta blindada con cerradura de bronce bloquea el paso."
@@ -147,7 +147,7 @@ MUNDO = {
 
 
 # ==============================================================================
-# BLOQUE 3: GESTIÓN DE ESTADO
+# BLOQUE 3: GESTIÓN DE ESTADO Y RENDERIZADO MULTIMEDIA (ESTILO MONKEY ISLAND)
 # ==============================================================================
 
 def inicializar_juego():
@@ -188,14 +188,41 @@ def registrar_evento(mensaje: str, coste_energia: int = 3):
     if st.session_state.estabilidad == 0 and st.session_state.final is None:
         st.session_state.final = "colapso"
 
-def renderizar_media(ruta: str, es_portada: bool = False):
+def renderizar_media(ruta: str, texto_overlay: str = "", es_portada: bool = False):
     if ruta.endswith(".mp4"):
-        if es_portada:
-            # La portada arranca silenciada para que el navegador permita el autoplay
-            st.video(ruta, loop=True, autoplay=True, muted=True)
-        else:
-            # En las salas interiores ya hubo clic, así que el audio se reproduce solo
-            st.video(ruta, loop=True, autoplay=True, muted=False)
+        muted_attr = "muted" if es_portada else ""
+        overlay_html = ""
+        if texto_overlay and not es_portada:
+            overlay_html = f"""
+            <div style="
+                position: absolute;
+                bottom: 18px;
+                left: 50%;
+                transform: translateX(-50%);
+                width: 90%;
+                background: rgba(10, 15, 25, 0.80);
+                color: #e6f4ff;
+                padding: 12px 18px;
+                border-radius: 10px;
+                border: 1px solid rgba(0, 229, 255, 0.38);
+                font-size: 16px;
+                line-height: 1.4;
+                text-align: center;
+                box-shadow: 0 4px 15px rgba(0,0,0,0.65);
+                pointer-events: none;
+            ">
+                {texto_overlay}
+            </div>
+            """
+        st.markdown(
+            f"""
+            <div style="position: relative; width: 100%; border-radius: 12px; overflow: hidden; margin-bottom: 10px;">
+                <video src="{ruta}" autoplay loop {muted_attr} playsinline style="width: 100%; display: block; border-radius: 12px;"></video>
+                {overlay_html}
+            </div>
+            """,
+            unsafe_allow_html=True
+        )
     else:
         st.image(ruta, use_container_width=True)
 
@@ -241,7 +268,7 @@ sala_id = st.session_state.sala_actual
 datos_sala = MUNDO[sala_id]
 flags = st.session_state.flags
 
-# --- BARRA LATERAL IZQUIERDA (ORDEN SOLICITADO) ---
+# --- BARRA LATERAL IZQUIERDA ---
 with st.sidebar:
     # 1. ESTADO DE LA EXPEDICIÓN
     st.subheader("🧭 Estado de la Expedición")
@@ -304,7 +331,7 @@ with st.sidebar:
         </audio>
         <script>
             var audio = document.getElementById("bg-music");
-            audio.volume = 0.35;  // Volumen inicial al 35% (ajusta entre 0.1 y 1.0)
+            audio.volume = 0.35;
         </script>
         """,
         height=45
@@ -356,18 +383,19 @@ if st.session_state.final is not None:
 st.title(datos_sala["titulo"])
 st.info(datos_sala["desc_base"])
 
-renderizar_media(datos_sala["imagen"], es_portada=False)
+ultimo_suceso = st.session_state.log[0] if st.session_state.log else ""
+renderizar_media(datos_sala["imagen"], texto_overlay=ultimo_suceso, es_portada=False)
 
-# --- DIARIO DE INVESTIGACIÓN (DEBAJO DE LA IMAGEN/VÍDEO) ---
-st.subheader("📖 Diario de Investigación")
-for entrada in st.session_state.log[:4]:
-    st.markdown(f"- {entrada}")
+# --- HISTORIAL DEL DIARIO (EN DESPLEGABLE PARA NO OCUPAR ESPACIO) ---
+with st.expander("📖 Ver historial del Diario de Investigación", expanded=False):
+    for entrada in st.session_state.log[:10]:
+        st.markdown(f"- {entrada}")
 
 st.divider()
 
 col_acciones, col_puzles = st.columns([1, 1])
 
-# --- COLUMNA IZQUIERDA: INVESTIGAR Y RESOLVER (TODO INTEGRADO) ---
+# --- COLUMNA IZQUIERDA: INVESTIGAR Y RESOLVER ---
 with col_acciones:
     st.subheader("🔍 Investigar y Resolver")
 
@@ -418,7 +446,6 @@ with col_acciones:
                 registrar_evento("Recogiste la 'Nota de Mantenimiento'. Léela en la mochila para saber cómo acceder al Núcleo.")
                 st.rerun()
 
-    # Acciones atmosféricas integradas directamente en la misma lista
     for etiqueta, descripcion in datos_sala.get("explorar", []):
         if st.button(etiqueta, use_container_width=True):
             registrar_evento(descripcion, coste_energia=0)
