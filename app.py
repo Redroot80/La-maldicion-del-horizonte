@@ -70,10 +70,6 @@ MUNDO = {
             "y una escotilla abierta que baja hacia la **Bodega**."
         ),
         "conexiones": ["bodega", "camarote"],
-        "personaje": {
-            "nombre": "Isabella Crowe (La Navegante)",
-            "dialogo": "«Mi brújula gira sin control. Busca entre los restos del palo mayor; el capitán siempre llevaba encima su cuaderno de bitácora.»"
-        },
         "explorar": [
             ("🌊 Asomarse por la borda", "El agua está completamente negra, turbulenta y tormentosa, como un caldero en plena ebullición. Hay grandes olas y un viento torrencial, y bajo la superficie se ven destellos cian moviéndose en círculos."),
             ("💣 Examinar los cañones de babor", "Están fríos y cubiertos de escarcha a pesar de la humedad. Dentro de uno no hay pólvora, sino un zumbido eléctrico apenas audible.")
@@ -88,10 +84,6 @@ MUNDO = {
             "Hacia popa, unas escaleras suben al **Puente de Mando**."
         ),
         "conexiones": ["cubierta", "puente"],
-        "personaje": {
-            "nombre": "William Drake (Primer Oficial)",
-            "dialogo": "«He visto estos símbolos en libros prohibidos. Si bajas a la bodega, lee bien las placas antes de tocar las válvulas.»"
-        },
         "explorar": [
             ("🖼️ Observar el cuadro extraño", "Muestra El Horizonte navegando entre dos lunas. En el marco de bronce alguien arañó tres palabras: **Nubes → Explosiones → Odio**."),
             ("🪟 Mirar por los ventanales de popa", "La lluvia cae hacia arriba durante unos segundos y luego vuelve a detenerse en el aire. Las gotas reflejan una luz azulada que nace bajo la quilla.")
@@ -105,7 +97,6 @@ MUNDO = {
             "que ascienden desde el casco. En el centro del **Timón** hay encajado un artefacto circular de bronce."
         ),
         "conexiones": ["camarote"],
-        "personaje": None,
         "explorar": [
             ("🪟 Mirar a través del cristal frontal", "Las nubes forman un vórtice perfecto justo sobre el mástil principal. No parece una tormenta natural, sino una puerta abriéndose en el cielo."),
             ("🪑 Revisar el sillón de mando", "Los reposabrazos de madera tienen marcas profundas de uñas, como si alguien hubiera intentado sujetarse mientras el barco atravesaba algo imposible.")
@@ -119,7 +110,6 @@ MUNDO = {
             "protegida por un sistema de tres válvulas de presión. Al fondo, una compuerta blindada con cerradura de bronce bloquea el paso."
         ),
         "conexiones": ["cubierta", "laboratorio"],
-        "personaje": None,
         "explorar": [
             ("🛢️ Golpear los barriles de provisión", "Suenan completamente huecos y secos, como madera fosilizada de hace siglos. Al menos las ratas abandonaron este barco hace mucho."),
             ("👂 Pegar el oído a la compuerta blindada", "Desde el otro lado llega una vibración rítmica parecida a un latido grave, acompañada por el chasquido intermitente de arcos eléctricos.")
@@ -134,10 +124,6 @@ MUNDO = {
             "La consola central exige una palabra de autorización cifrada."
         ),
         "conexiones": ["bodega"],
-        "personaje": {
-            "nombre": "Capitán Edward Blackthorn",
-            "dialogo": "«¡No lo apagues sin estabilizarlo! Si el núcleo colapsa, lo que hay al otro lado cruzará a nuestro océano.»"
-        },
         "explorar": [
             ("⛓️ Examinar las cadenas del Capitán", "No son de hierro común; tienen grabados los mismos circuitos cian que recorren la cubierta. Le mantienen anclado al tiempo presente."),
             ("⚡ Acercar la mano al campo magnético", "El vello de tu brazo se eriza al instante y durante un segundo sientes un cosquilleo frío, como si estuvieras recordando un futuro que aún no has vivido.")
@@ -292,16 +278,7 @@ with st.sidebar:
 
     st.divider()
 
-    # 3. TRIPULACIÓN
-    if datos_sala["personaje"] is not None:
-        st.subheader("🗣️ Tripulación")
-        pj = datos_sala["personaje"]
-        if st.button(f"Hablar con {pj['nombre']}", use_container_width=True):
-            registrar_evento(f"{pj['nombre']}: {pj['dialogo']}", coste_energia=2)
-            st.rerun()
-        st.divider()
-
-    # 4. MOCHILA E INVENTARIO
+    # 3. MOCHILA E INVENTARIO
     st.subheader("🎒 Mochila e Inventario")
     if not st.session_state.inventario:
         st.caption("Tu mochila está vacía. Explora las salas para recoger objetos.")
@@ -321,7 +298,7 @@ with st.sidebar:
             registrar_evento("¡Los tres fragmentos encajan con un destello azulado! Obtienes el 'Mapa Estelar Completo'.", coste_energia=0)
             st.rerun()
 
-    # 5. BANDA SONORA DE FONDO (VOLUMEN AL 35%)
+    # 4. BANDA SONORA DE FONDO (VOLUMEN AL 35%)
     st.divider()
     st.subheader("🎵 Banda Sonora")
     st.components.v1.html(
