@@ -43,7 +43,7 @@ OBJETOS_INFO = {
     ),
     "Decodificador Rúnico": (
         "📟 Un anillo de bronce con letras grabadas. Su aguja está bloqueada en el número 5: "
-        "'Desplazamiento fijo: +5 posiciones (una por cada estancia del Horizonte)'."
+        "'Desplazamiento fijo: +5 (una por cada estancia del Horizonte)'."
     ),
     "Fragmento de Carta (1/3)": (
         "🗺️ Trozo superior de un mapa estelar recuperado bajo los cañones de cubierta. Muestra una constelación desconocida."
@@ -130,7 +130,7 @@ MUNDO = {
         "imagen": f"{BASE_URL}/laboratorio.mp4",
         "desc_base": (
             "El aire huele a ozono. En el centro flota un icosaedro de cristal suspendido en anillos magnéticos. "
-            "A su lado, encadenado pero vivo tras 200 años, el **Capitán Edward Blackthorn** te observa agotado. "
+            "A su lado, inmovil pero vivo tras 200 años, el **Capitán Edward Blackthorn** te observa agotado. "
             "La consola central exige una palabra de autorización cifrada."
         ),
         "conexiones": ["bodega"],
@@ -356,7 +356,7 @@ if st.session_state.final is not None:
     elif st.session_state.final == "regreso":
         st.success("🌅 **FINAL A: EL REGRESO**")
         st.write(
-            "Cifras 'HORIZONTE' en ROT+5 ('MTWNETSYJ'), insertas la Célula de Energía y sigues el Mapa Estelar Completo. "
+            "Cifras 'HORIZONTE' ('MTWNETSYJ'), insertas la Célula de Energía y sigues el Mapa Estelar Completo. "
             "El zumbido del icosaedro se armoniza, la niebla se disipa y el galeón regresa a aguas conocidas del siglo XVIII. "
             "El Capitán Blackthorn por fin descansa."
         )
@@ -491,7 +491,7 @@ with col_puzles:
     elif sala_id == "puente":
         if not flags["timon_resuelto"]:
             st.markdown("**☸️ Acertijo del Timón**")
-            st.caption("El Decodificador Rúnico está incrustado en el eje del timón. Ordena los 4 símbolos según la pista del Catalejo Roto.")
+            st.caption("El Decodificador Rúnico está incrustado en el eje del timón. Ordena los 4 símbolos.")
             simbolos = ["⚓ Ancla", "🧭 Brújula", "🌙 Luna", "⚡ Rayo"]
             with st.form("form_timon"):
                 s1 = st.selectbox("1.º Símbolo:", simbolos, index=0)
@@ -555,15 +555,15 @@ with col_puzles:
         tiene_mapa = "Mapa Estelar Completo" in st.session_state.inventario
 
         if not flags["nucleo_desbloqueado"]:
-            st.markdown("**🔐 Consola de Seguridad del Núcleo (Cifrado ROT+5)**")
+            st.markdown("**🔐 Consola de Seguridad del Núcleo (Cifrado)**")
             st.warning(
-                "📡 «Introduce el verdadero nombre del navío **cifrado en ROT+5** "
-                "(desplaza cada letra 5 posiciones hacia adelante en el alfabeto inglés de 26 letras).»"
+                "📡 «Introduce el verdadero nombre del navío **cifrado** "
+                "(nunca nadie ha conseguido descifrarlo...).»"
             )
             st.caption("💡 *Pista: Coge papel y lápiz. Consulta el Decodificador Rúnico o la Nota de Mantenimiento en tu mochila.*")
 
             with st.form("form_rot_final"):
-                clave_cifrada = st.text_input("Introduce la palabra cifrada en ROT+5:", placeholder="En mayúsculas...")
+                clave_cifrada = st.text_input("Introduce la palabra cifrada:", placeholder="En mayúsculas...")
                 if st.form_submit_button("Validar secuencia en la consola", type="primary"):
                     esperada = cifrar_rot("HORIZONTE", 5)  # MTWNETSYJ
                     if clave_cifrada.strip().upper() == esperada:
