@@ -256,7 +256,7 @@ if st.session_state.pantalla == "portada":
         )
 
         st.divider()
-        st.caption("🎮 Mecánicas: Exploración, inventario, puzles lógicos y criptografía ROT-5.")
+        st.caption("🎮 Mecánicas: Exploración, inventario, puzles lógicos y criptografía.")
 
         if st.button("🚢 EMPEZAR EXPEDICIÓN", type="primary", use_container_width=True):
             st.session_state.pantalla = "jugando"
