@@ -180,30 +180,63 @@ def renderizar_media(ruta: str, texto_overlay: str = "", es_portada: bool = Fals
         overlay_html = ""
         if texto_overlay and not es_portada:
             overlay_html = f"""
-            <div style="
-                position: absolute;
-                bottom: 18px;
-                left: 50%;
-                transform: translateX(-50%);
-                width: 90%;
-                background: rgba(10, 15, 25, 0.80);
-                color: #e6f4ff;
-                padding: 12px 18px;
-                border-radius: 10px;
-                border: 1px solid rgba(0, 229, 255, 0.38);
-                font-size: 16px;
-                line-height: 1.4;
-                text-align: center;
-                box-shadow: 0 4px 15px rgba(0,0,0,0.65);
-                pointer-events: none;
-            ">
+            <div class="horizonte-overlay">
                 {texto_overlay}
             </div>
             """
         st.markdown(
             f"""
-            <div style="position: relative; width: 100%; border-radius: 12px; overflow: hidden; margin-bottom: 10px;">
-                <video src="{ruta}" autoplay loop {muted_attr} playsinline style="width: 100%; display: block; border-radius: 12px;"></video>
+            <style>
+                .horizonte-media-box {{
+                    position: relative;
+                    width: 100%;
+                    border-radius: 12px;
+                    overflow: hidden;
+                    margin-bottom: 10px;
+                    background: #0a0f19;
+                }}
+                .horizonte-media-box video {{
+                    width: 100%;
+                    display: block;
+                    border-radius: 12px;
+                }}
+                .horizonte-overlay {{
+                    position: absolute;
+                    bottom: 18px;
+                    left: 50%;
+                    transform: translateX(-50%);
+                    width: 90%;
+                    background: rgba(10, 15, 25, 0.80);
+                    color: #e6f4ff;
+                    padding: 12px 18px;
+                    border-radius: 10px;
+                    border: 1px solid rgba(0, 229, 255, 0.38);
+                    font-size: 16px;
+                    line-height: 1.4;
+                    text-align: center;
+                    box-shadow: 0 4px 15px rgba(0,0,0,0.65);
+                    pointer-events: none;
+                }}
+                /* En móviles y pantallas estrechas el texto baja debajo del vídeo */
+                @media (max-width: 768px) {{
+                    .horizonte-media-box video {{
+                        border-radius: 12px 12px 0 0;
+                    }}
+                    .horizonte-overlay {{
+                        position: static;
+                        transform: none;
+                        width: 100%;
+                        border-radius: 0 0 12px 12px;
+                        border: 1px solid rgba(0, 229, 255, 0.35);
+                        border-top: none;
+                        font-size: 14px;
+                        padding: 10px 12px;
+                        box-shadow: none;
+                    }}
+                }}
+            </style>
+            <div class="horizonte-media-box">
+                <video src="{ruta}" autoplay loop {muted_attr} playsinline></video>
                 {overlay_html}
             </div>
             """,
