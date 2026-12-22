@@ -24,7 +24,7 @@ def cifrar_rot(texto: str, desplazamiento: int) -> str:
 OBJETOS_INFO = {
     "Diario de Blackthorn": (
         "📜 Páginas quemadas por el salitre. Una nota al margen dice: "
-        "'La clave de mi camarote es el año en que zarpamos: 1715'."
+        "'El año en que zarpamos: 1715, hace tanto tiempo de aquello...'."
     ),
     "Catalejo Roto": (
         "🔭 Un catalejo de latón con la lente agrietada. Grabado en el borde metálico se lee: "
@@ -39,11 +39,11 @@ OBJETOS_INFO = {
     "Nota de Mantenimiento": (
         "📄 Un pergamino manchado de aceite técnico: "
         "'Protocolo de emergencia del Núcleo: la consola solo acepta el verdadero nombre del navío "
-        "en cifrado César ROT+5 (5 letras hacia adelante en el alfabeto inglés)'."
+        "en un cifrado extraño'."
     ),
     "Decodificador Rúnico": (
         "📟 Un anillo de bronce con letras grabadas. Su aguja está bloqueada en el número 5: "
-        "'Desplazamiento fijo: +5 posiciones (A→F, B→G... una por cada estancia del Horizonte)'."
+        "'Desplazamiento fijo: +5 posiciones (una por cada estancia del Horizonte)'."
     ),
     "Fragmento de Carta (1/3)": (
         "🗺️ Trozo superior de un mapa estelar recuperado bajo los cañones de cubierta. Muestra una constelación desconocida."
@@ -56,7 +56,7 @@ OBJETOS_INFO = {
     ),
     "Mapa Estelar Completo": (
         "🌌 Los tres fragmentos encajan a la perfección y brillan con luz tenue. "
-        "'Solo quien pronuncie el verdadero nombre del navío cifrado en ROT+5 podrá regresar'."
+        "'Solo quien pronuncie el verdadero nombre del navío cifrado podrá regresar'."
     )
 }
 
@@ -65,7 +65,7 @@ MUNDO = {
         "titulo": "⚓ Cubierta Principal del Horizonte",
         "imagen": f"{BASE_URL}/cubierta.mp4",
         "desc_base": (
-            "La niebla espesa rodea el galeón. Las velas están intactas, pero no hay ni un alma a bordo. "
+            "La niebla espesa rodea el galeón. Las velas están destrozadas, y la madera huele a podrido. "
             "Frente a ti está la puerta pesada del **Camarote del Capitán**, cerrada con un candado numérico de 4 dígitos, "
             "y una escotilla abierta que baja hacia la **Bodega**."
         ),
@@ -75,7 +75,7 @@ MUNDO = {
             "dialogo": "«Mi brújula gira sin control. Busca entre los restos del palo mayor; el capitán siempre llevaba encima su cuaderno de bitácora.»"
         },
         "explorar": [
-            ("🌊 Asomarse por la borda", "El agua está completamente negra y quieta, como un espejo de obsidiana. No hay olas ni viento, pero bajo la superficie se ven destellos cian moviéndose en círculos."),
+            ("🌊 Asomarse por la borda", "El agua está completamente negra, turbulenta y tormentosa, como un caldero en plena ebullición. Hay grandes olas y un viento torrencial, y bajo la superficie se ven destellos cian moviéndose en círculos."),
             ("💣 Examinar los cañones de babor", "Están fríos y cubiertos de escarcha a pesar de la humedad. Dentro de uno no hay pólvora, sino un zumbido eléctrico apenas audible.")
         ]
     },
@@ -93,7 +93,7 @@ MUNDO = {
             "dialogo": "«He visto estos símbolos en libros prohibidos. Si bajas a la bodega, lee bien las placas antes de tocar las válvulas.»"
         },
         "explorar": [
-            ("🖼️ Observar el cuadro extraño", "Muestra El Horizonte navegando entre dos lunas. En el marco de bronce alguien arañó tres letras: **N → E → O**."),
+            ("🖼️ Observar el cuadro extraño", "Muestra El Horizonte navegando entre dos lunas. En el marco de bronce alguien arañó tres palabras: **Nubes → Explosiones → Odio**."),
             ("🪟 Mirar por los ventanales de popa", "La lluvia cae hacia arriba durante unos segundos y luego vuelve a detenerse en el aire. Las gotas reflejan una luz azulada que nace bajo la quilla.")
         ]
     },
@@ -131,7 +131,7 @@ MUNDO = {
         "desc_base": (
             "El aire huele a ozono. En el centro flota un icosaedro de cristal suspendido en anillos magnéticos. "
             "A su lado, encadenado pero vivo tras 200 años, el **Capitán Edward Blackthorn** te observa agotado. "
-            "La consola central exige una palabra de autorización cifrada en **ROT+5**."
+            "La consola central exige una palabra de autorización cifrada."
         ),
         "conexiones": ["bodega"],
         "personaje": {
