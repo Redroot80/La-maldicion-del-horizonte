@@ -358,12 +358,16 @@ if st.session_state.final is not None:
     st.divider()
 
     if st.session_state.final == "colapso":
+        render_final = f"{BASE_URL}/colapso.jpg"
+        renderizar_media(render_final, es_portada=False)
         st.error("💥 **FINAL TRÁGICO: COLAPSO TEMPORAL**")
         st.write(
             "Perdiste demasiado tiempo o forzaste los sistemas sin precaución. La estabilidad del Núcleo cayó al 0%, "
             "rasgando el tejido del espacio-tiempo. El Horizonte y toda su tripulación se disuelven en la nada."
         )
     elif st.session_state.final == "regreso":
+        render_final = f"{BASE_URL}/regreso.jpg"
+        renderizar_media(render_final, es_portada=False)
         st.success("🌅 **FINAL A: EL REGRESO**")
         st.write(
             "Cifras 'HORIZONTE' ('MTWNETSYJ'), insertas la Célula de Energía y sigues el Mapa Estelar Completo. "
@@ -371,12 +375,16 @@ if st.session_state.final is not None:
             "El Capitán Blackthorn por fin descansa."
         )
     elif st.session_state.final == "sacrificio":
+        render_final = f"{BASE_URL}/sacrificio.jpg"
+        renderizar_media(render_final, es_portada=False)
         st.warning("🛡️ **FINAL B: EL SACRIFICIO**")
         st.write(
             "Sobrecargas los anillos magnéticos para destruir el Núcleo desde dentro. La anomalía se cierra para siempre, "
             "salvando el mundo exterior, aunque vosotros quedáis atrapados en un océano fuera del tiempo."
         )
     elif st.session_state.final == "otro_lado":
+        render_final = f"{BASE_URL}/otro_lado.jpg"
+        renderizar_media(render_final, es_portada=False)
         st.info("🌌 **FINAL C: EL OTRO LADO**")
         st.write(
             "Amplificas la potencia del Núcleo al máximo. El Horizonte atraviesa el umbral dimensional y emerge bajo "
