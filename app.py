@@ -261,10 +261,10 @@ st.markdown(
     """
     <style>
         .block-container {
-            padding-top: 1.2rem !important;
-            padding-bottom: 0.8rem !important;
-            max-width: 96% !important;
-        }
+    padding-top: 3.2rem !important;
+    padding-bottom: 0.8rem !important;
+    max-width: 96% !important;
+}
         h1 {
             font-size: 1.6rem !important;
             padding: 0 !important;
