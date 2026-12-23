@@ -190,36 +190,39 @@ def renderizar_media(ruta: str, texto_overlay: str = "", es_portada: bool = Fals
                 .horizonte-media-box {{
                     position: relative;
                     width: 100%;
+                    max-width: 820px;
+                    margin: 0 auto 6px auto;
                     border-radius: 12px;
                     overflow: hidden;
-                    margin-bottom: 10px;
                     background: #0a0f19;
                 }}
                 .horizonte-media-box video {{
                     width: 100%;
+                    max-height: 44vh;
+                    object-fit: cover;
                     display: block;
                     border-radius: 12px;
                 }}
                 .horizonte-overlay {{
                     position: absolute;
-                    bottom: 18px;
+                    bottom: 14px;
                     left: 50%;
                     transform: translateX(-50%);
-                    width: 90%;
+                    width: 92%;
                     background: rgba(10, 15, 25, 0.80);
                     color: #e6f4ff;
-                    padding: 12px 18px;
+                    padding: 10px 16px;
                     border-radius: 10px;
                     border: 1px solid rgba(0, 229, 255, 0.38);
-                    font-size: 16px;
-                    line-height: 1.4;
+                    font-size: 15px;
+                    line-height: 1.35;
                     text-align: center;
                     box-shadow: 0 4px 15px rgba(0,0,0,0.65);
                     pointer-events: none;
                 }}
-                /* En móviles y pantallas estrechas el texto baja debajo del vídeo */
                 @media (max-width: 768px) {{
                     .horizonte-media-box video {{
+                        max-height: none;
                         border-radius: 12px 12px 0 0;
                     }}
                     .horizonte-overlay {{
@@ -252,6 +255,42 @@ def renderizar_media(ruta: str, texto_overlay: str = "", es_portada: bool = Fals
 
 st.set_page_config(page_title="La Maldición del Horizonte", page_icon="🏴‍☠️", layout="wide")
 inicializar_juego()
+
+# CSS global compacto para que en PC quepa todo en pantalla sin scroll
+st.markdown(
+    """
+    <style>
+        .block-container {
+            padding-top: 1.2rem !important;
+            padding-bottom: 0.8rem !important;
+            max-width: 96% !important;
+        }
+        h1 {
+            font-size: 1.6rem !important;
+            padding: 0 !important;
+            margin-bottom: 0.2rem !important;
+        }
+        h3 {
+            font-size: 1.15rem !important;
+            padding: 0 !important;
+            margin-top: 0.2rem !important;
+            margin-bottom: 0.4rem !important;
+        }
+        hr {
+            margin: 0.6rem 0 !important;
+        }
+        .stButton > button {
+            padding: 0.3rem 0.6rem !important;
+            min-height: 2.1rem !important;
+        }
+        div[data-testid="stAlert"] {
+            padding: 0.5rem 0.8rem !important;
+            margin-bottom: 0.5rem !important;
+        }
+    </style>
+    """,
+    unsafe_allow_html=True
+)
 
 # --- PANTALLA 1: PORTADA E INICIO ---
 if st.session_state.pantalla == "portada":
@@ -358,16 +397,14 @@ if st.session_state.final is not None:
     st.divider()
 
     if st.session_state.final == "colapso":
-        render_final = f"{BASE_URL}/colapso.jpg"
-        renderizar_media(render_final, es_portada=False)
+        renderizar_media(f"{BASE_URL}/colapso.jpg", es_portada=False)
         st.error("💥 **FINAL TRÁGICO: COLAPSO TEMPORAL**")
         st.write(
             "Perdiste demasiado tiempo o forzaste los sistemas sin precaución. La estabilidad del Núcleo cayó al 0%, "
             "rasgando el tejido del espacio-tiempo. El Horizonte y toda su tripulación se disuelven en la nada."
         )
     elif st.session_state.final == "regreso":
-        render_final = f"{BASE_URL}/regreso.jpg"
-        renderizar_media(render_final, es_portada=False)
+        renderizar_media(f"{BASE_URL}/regreso.jpg", es_portada=False)
         st.success("🌅 **FINAL A: EL REGRESO**")
         st.write(
             "Cifras 'HORIZONTE' ('MTWNETSYJ'), insertas la Célula de Energía y sigues el Mapa Estelar Completo. "
@@ -375,16 +412,14 @@ if st.session_state.final is not None:
             "El Capitán Blackthorn por fin descansa."
         )
     elif st.session_state.final == "sacrificio":
-        render_final = f"{BASE_URL}/sacrificio.jpg"
-        renderizar_media(render_final, es_portada=False)
+        renderizar_media(f"{BASE_URL}/sacrificio.jpg", es_portada=False)
         st.warning("🛡️ **FINAL B: EL SACRIFICIO**")
         st.write(
             "Sobrecargas los anillos magnéticos para destruir el Núcleo desde dentro. La anomalía se cierra para siempre, "
             "salvando el mundo exterior, aunque vosotros quedáis atrapados en un océano fuera del tiempo."
         )
     elif st.session_state.final == "otro_lado":
-        render_final = f"{BASE_URL}/otro_lado.jpg"
-        renderizar_media(render_final, es_portada=False)
+        renderizar_media(f"{BASE_URL}/otro_lado.jpg", es_portada=False)
         st.info("🌌 **FINAL C: EL OTRO LADO**")
         st.write(
             "Amplificas la potencia del Núcleo al máximo. El Horizonte atraviesa el umbral dimensional y emerge bajo "
